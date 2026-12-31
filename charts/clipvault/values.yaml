@@ -1,0 +1,91 @@
+# Default values for ClipVault.
+# Note: SQLite uses ReadWriteOnce storage by default, so replicaCount defaults to 1
+# with a Recreate deployment strategy.
+
+replicaCount: 1
+
+image:
+  repository: clipvault
+  pullPolicy: IfNotPresent
+  tag: "" # Defaults to Chart appVersion
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+config:
+  port: 3000
+  trustProxy: true
+  enableHsts: true
+  dbPath: /data/clipvault.sqlite
+
+# Optional native TLS secret (only needed if terminating TLS inside the pod instead of Ingress)
+tls:
+  enabled: false
+  secretName: ""
+
+service:
+  type: ClusterIP
+  port: 80
+  annotations: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: clipvault.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: clipvault-tls
+  #    hosts:
+  #      - clipvault.example.com
+
+persistence:
+  enabled: true
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 1Gi
+  annotations: {}
+
+networkPolicy:
+  enabled: true
+  ingressNamespaceSelector: {}
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

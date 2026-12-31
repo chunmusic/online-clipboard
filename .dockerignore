@@ -1,0 +1,13 @@
+node_modules
+dist
+data
+certs
+charts
+docs
+test
+.git
+.gitignore
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log

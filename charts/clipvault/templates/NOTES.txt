@@ -1,0 +1,16 @@
+ClipVault has been deployed!
+
+1. Access ClipVault:
+{{- if .Values.ingress.enabled }}
+{{- range $host := .Values.ingress.hosts }}
+  {{- range .paths }}
+  https://{{ $host.host }}{{ .path }}
+  {{- end }}
+{{- end }}
+{{- else }}
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "clipvault.fullname" . }} 3000:{{ .Values.service.port }}
+  Then open http://127.0.0.1:3000
+{{- end }}
+
+NOTE: Browser Web Crypto (AES-256-GCM) requires HTTPS (or localhost). Enable Ingress TLS
+in production so remote PCs can encrypt and decrypt clips end-to-end.
