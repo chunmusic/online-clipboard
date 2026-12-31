@@ -94,9 +94,9 @@ export function createApp({ store, trustProxy = false, enableHsts = true, rateLi
 
   const codeLookupLimiter = new RateLimiter({
     windowMs: 60_000,
-    maxRequests: 12,
-    maxConsecutiveFailures: 5,
-    lockoutMs: 120_000,
+    maxRequests: 8,
+    maxConsecutiveFailures: 3,
+    lockoutMs: 300_000,
     ...rateLimits.codeLookup,
   });
 
@@ -266,8 +266,8 @@ export function createApp({ store, trustProxy = false, enableHsts = true, rateLi
           sendJson(req, res, 405, { error: 'Method not allowed' }, { Allow: 'POST' });
           return;
         }
-        if (req.headers['x-clipvault-claim'] !== '1') {
-          sendJson(req, res, 403, { error: 'Missing required X-ClipVault-Claim header' });
+        if (req.headers['x-clipboard-claim'] !== '1') {
+          sendJson(req, res, 403, { error: 'Missing required X-Clipboard-Claim header' });
           return;
         }
         const rl = claimLimiter.check(ip);
@@ -373,8 +373,8 @@ export function createApp({ store, trustProxy = false, enableHsts = true, rateLi
           sendJson(req, res, 405, { error: 'Method not allowed' }, { Allow: 'POST' });
           return;
         }
-        if (req.headers['x-clipvault-claim'] !== '1') {
-          sendJson(req, res, 403, { error: 'Missing required X-ClipVault-Claim header' });
+        if (req.headers['x-clipboard-claim'] !== '1') {
+          sendJson(req, res, 403, { error: 'Missing required X-Clipboard-Claim header' });
           return;
         }
         const rl = codeLookupLimiter.check(ip);

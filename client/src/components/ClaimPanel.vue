@@ -23,29 +23,24 @@ const passphraseError = ref('');
 const errorBanner = ref('');
 const errorBannerEl = ref(null);
 const isDecrypting = ref(false);
+const hasDecrypted = ref(false);
 const claimedPayload = ref(null);
 const decryptedText = ref('');
 const decryptedBurned = ref(false);
 const decryptedRemaining = ref(null);
 const copyLabel = ref('Copy to Clipboard');
+let requestGen = 0;
 
-watch(
-  () => [props.context, props.initialError],
-  () => {
-    passphrase.value = '';
-    passphraseError.value = '';
-    errorBanner.value = props.initialError || '';
-    claimedPayload.value = null;
-    decryptedText.value = '';
-    decryptedBurned.value = false;
-    decryptedRemaining.value = null;
-  },
-  { immediate: true },
-);
+const needsManualPrompt = computed(() => {
+  const ctx = props.context;
+  if (!ctx) return false;
+  return Boolean(ctx.meta.hasPassphrase || (ctx.mode === 'link' && ctx.meta.burnAfterRead));
+});
 
 const titleText = computed(() => {
   if (!props.context) return 'Encrypted Clip';
-  return props.context.mode === 'code' ? `Clip ${props.context.shortCode}` : 'Encrypted Clip Ready';
+  if (props.context.meta.hasPassphrase) return 'Passphrase Required';
+  return props.context.mode === 'code' ? `Clip ${props.context.shortCode}` : 'One-Time Clip';
 });
 
 const metaBadge = computed(() => {
@@ -83,34 +78,37 @@ const decryptedStatusText = computed(() => {
 async function handleRevealAndDecrypt() {
   errorBanner.value = '';
   passphraseError.value = '';
-  if (!props.context) return;
+  const ctx = props.context;
+  if (!ctx || isDecrypting.value) return;
 
-  if (props.context.meta.hasPassphrase && !passphrase.value) {
+  if (ctx.meta.hasPassphrase && !passphrase.value) {
     passphraseError.value = 'Enter the passphrase to decrypt this clip.';
     return;
   }
 
+  const gen = ++requestGen;
   isDecrypting.value = true;
   try {
     let payload = claimedPayload.value;
     if (!payload) {
       let res;
-      if (props.context.mode === 'code') {
+      if (ctx.mode === 'code') {
         res = await fetch('/api/codes/claim', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-ClipVault-Claim': '1',
+            'X-Clipboard-Claim': '1',
           },
-          body: JSON.stringify({ lookupHash: props.context.lookupHash }),
+          body: JSON.stringify({ lookupHash: ctx.lookupHash }),
         });
       } else {
-        res = await fetch(`/api/clips/${encodeURIComponent(props.context.id)}/claim`, {
+        res = await fetch(`/api/clips/${encodeURIComponent(ctx.id)}/claim`, {
           method: 'POST',
-          headers: { 'X-ClipVault-Claim': '1' },
+          headers: { 'X-Clipboard-Claim': '1' },
         });
       }
       const data = await res.json().catch(() => ({}));
+      if (gen !== requestGen) return;
       if (!res.ok) {
         throw new Error(data.error || 'Clip is no longer available.');
       }
@@ -119,9 +117,11 @@ async function handleRevealAndDecrypt() {
     }
 
     const plaintext =
-      props.context.mode === 'code'
-        ? await decryptCodeClip(payload, props.context.shortCode, passphrase.value)
-        : await decryptLinkClip(payload, props.context.fragmentKey, passphrase.value);
+      ctx.mode === 'code'
+        ? await decryptCodeClip(payload, ctx.shortCode, passphrase.value)
+        : await decryptLinkClip(payload, ctx.fragmentKey, passphrase.value);
+
+    if (gen !== requestGen) return;
 
     // Strip URL #fragment key from address bar once decrypted
     if (window.location.hash) {
@@ -129,24 +129,49 @@ async function handleRevealAndDecrypt() {
     }
 
     decryptedText.value = plaintext;
+    hasDecrypted.value = true;
     decryptedBurned.value = Boolean(payload.burned);
     decryptedRemaining.value = payload.remainingViews ?? null;
     claimedPayload.value = null;
     passphrase.value = '';
     emit('announce', 'Clip decrypted locally.');
   } catch (err) {
+    if (gen !== requestGen) return;
     const isAuthFail = err?.name === 'OperationError';
     errorBanner.value = isAuthFail
-      ? props.context.meta.hasPassphrase
-        ? 'Decryption failed — incorrect passphrase or corrupted key. You can retry the passphrase below.'
-        : 'Decryption failed — invalid decryption key or tampered ciphertext.'
+      ? ctx.meta.hasPassphrase
+        ? 'Incorrect passphrase or corrupted key. Try again below.'
+        : 'Decryption failed — invalid decryption key or tampered data.'
       : err?.message || 'Failed to retrieve or decrypt clip.';
     await nextTick();
     errorBannerEl.value?.focus();
   } finally {
-    isDecrypting.value = false;
+    if (gen === requestGen) {
+      isDecrypting.value = false;
+    }
   }
 }
+
+watch(
+  () => [props.context, props.initialError],
+  ([ctx, initErr]) => {
+    requestGen += 1;
+    passphrase.value = '';
+    passphraseError.value = '';
+    errorBanner.value = initErr || '';
+    claimedPayload.value = null;
+    decryptedText.value = '';
+    hasDecrypted.value = false;
+    decryptedBurned.value = false;
+    decryptedRemaining.value = null;
+    isDecrypting.value = false;
+
+    if (ctx && !initErr && !needsManualPrompt.value) {
+      handleRevealAndDecrypt();
+    }
+  },
+  { immediate: true },
+);
 
 async function copyDecrypted() {
   let copied = false;
@@ -185,7 +210,7 @@ function downloadTxt() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'clipvault-snippet.txt';
+  a.download = 'clipboard-snippet.txt';
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -212,19 +237,26 @@ function wipeScreen() {
       <p>{{ errorBanner }}</p>
     </div>
 
-    <div v-if="context && !decryptedText">
+    <div v-if="context && !hasDecrypted && isDecrypting && !needsManualPrompt" class="result-panel" aria-live="polite">
+      <div class="result-header">
+        <h2 class="panel-heading">Decrypting...</h2>
+        <span class="mono-meta">{{ metaBadge }}</span>
+      </div>
+    </div>
+
+    <div v-else-if="context && !hasDecrypted && needsManualPrompt">
       <div class="result-header">
         <h2 class="panel-heading">{{ titleText }}</h2>
         <span class="mono-meta">{{ metaBadge }}</span>
       </div>
 
       <div v-if="context.meta.burnAfterRead" class="alert-banner alert-warning mt-4">
-        <strong>Burn after read:</strong> Clicking <em>Reveal &amp; Decrypt</em> will permanently erase this clip from the server.
+        <strong>Burn after read:</strong> Opening this clip will erase it from the server.
       </div>
 
       <form novalidate class="mt-4" @submit.prevent="handleRevealAndDecrypt">
         <div v-if="context.meta.hasPassphrase" class="field-group mb-4">
-          <label for="claim-passphrase-input" class="field-label">Passphrase Required</label>
+          <label for="claim-passphrase-input" class="field-label">Passphrase</label>
           <div class="input-with-btn">
             <input
               id="claim-passphrase-input"
@@ -232,7 +264,7 @@ function wipeScreen() {
               :type="showPassphrase ? 'text' : 'password'"
               class="input-control"
               autocomplete="current-password"
-              placeholder="Enter the clip passphrase"
+              placeholder="Enter passphrase"
               :aria-invalid="Boolean(passphraseError)"
               aria-describedby="claim-passphrase-error"
             >
@@ -260,14 +292,14 @@ function wipeScreen() {
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
               <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
             </svg>
-            <span>{{ isDecrypting ? 'Decrypting...' : 'Reveal & Decrypt' }}</span>
+            <span>{{ isDecrypting ? 'Decrypting...' : context.meta.hasPassphrase ? 'Unlock Clip' : 'Reveal One-Time Clip' }}</span>
           </button>
           <button type="button" class="btn btn-secondary" @click="emit('cancel')">Back</button>
         </div>
       </form>
     </div>
 
-    <div v-else-if="decryptedText" class="result-panel">
+    <div v-else-if="hasDecrypted" class="result-panel">
       <div class="result-header">
         <div class="status-badge" :class="decryptedBurned ? 'status-burned' : 'status-success'">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

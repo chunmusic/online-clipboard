@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "clipvault.fullname" . }}
+  name: {{ include "online-clipboard.fullname" . }}
   labels:
-    {{- include "clipvault.labels" . | nindent 4 }}
+    {{- include "online-clipboard.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   strategy:
     type: {{ if .Values.persistence.enabled }}Recreate{{ else }}RollingUpdate{{ end }}
   selector:
     matchLabels:
-      {{- include "clipvault.selectorLabels" . | nindent 6 }}
+      {{- include "online-clipboard.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -18,7 +18,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "clipvault.labels" . | nindent 8 }}
+        {{- include "online-clipboard.labels" . | nindent 8 }}
         {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -27,7 +27,7 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "clipvault.serviceAccountName" . }}
+      serviceAccountName: {{ include "online-clipboard.serviceAccountName" . }}
       automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
@@ -92,7 +92,7 @@ spec:
         - name: data
           {{- if .Values.persistence.enabled }}
           persistentVolumeClaim:
-            claimName: {{ include "clipvault.fullname" . }}-data
+            claimName: {{ include "online-clipboard.fullname" . }}-data
           {{- else }}
           emptyDir: {}
           {{- end }}

@@ -1,4 +1,4 @@
-export const PROTOCOL_VERSION = 'clipvault-v1';
+export const PROTOCOL_VERSION = 'online-clipboard-v1';
 export const MAX_CIPHERTEXT_B64_LENGTH = 200_000;
 export const MIN_TTL_SECONDS = 60;
 export const MAX_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days

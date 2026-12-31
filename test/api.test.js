@@ -73,7 +73,7 @@ test('End-to-end PC-A -> PC-B Secure Link flow (zero-knowledge + burn-after-read
     // PC-B explicitly claims clip
     const claimRes = await fetch(`${srv.baseUrl}/api/clips/${created.id}/claim`, {
       method: 'POST',
-      headers: { 'X-ClipVault-Claim': '1' },
+      headers: { 'X-Clipboard-Claim': '1' },
     });
     assert.equal(claimRes.status, 200);
     const claimed = await claimRes.json();
@@ -87,7 +87,7 @@ test('End-to-end PC-A -> PC-B Secure Link flow (zero-knowledge + burn-after-read
     // Subsequent claim returns 404 (burned)
     const secondClaim = await fetch(`${srv.baseUrl}/api/clips/${created.id}/claim`, {
       method: 'POST',
-      headers: { 'X-ClipVault-Claim': '1' },
+      headers: { 'X-Clipboard-Claim': '1' },
     });
     assert.equal(secondClaim.status, 404);
   } finally {
@@ -95,23 +95,24 @@ test('End-to-end PC-A -> PC-B Secure Link flow (zero-knowledge + burn-after-read
   }
 });
 
-test('End-to-end PC-A -> PC-B Quick Short Code flow', async () => {
+test('End-to-end PC-A -> PC-B Quick 6-Digit Code flow (reusable multiple reads until expiry)', async () => {
   const srv = await startTestServer();
   try {
     const plaintext = 'https://internal.example.com/deploy?env=staging&token=abc123';
     const { payload, shortCode } = await encryptCodeClip(plaintext);
+    assert.match(shortCode, /^\d{3}-\d{3}$/);
 
     const createRes = await fetch(`${srv.baseUrl}/api/clips`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...payload, ttlSeconds: 600, burnAfterRead: true }),
+      body: JSON.stringify({ ...payload, ttlSeconds: 600, burnAfterRead: false, maxViews: null }),
     });
     assert.equal(createRes.status, 201);
 
-    // PC-B types the 8-char code (even lowercase without hyphen), computes lookupHash locally
-    const pcBHash = await computeLookupHash(shortCode.toLowerCase().replace('-', ''));
+    // PC-B types the 6-digit code without hyphen, computes lookupHash locally
+    const pcBHash = await computeLookupHash(shortCode.replace('-', ''));
 
-    // Check meta first (does NOT burn)
+    // Check meta first
     const metaRes = await fetch(`${srv.baseUrl}/api/codes/meta`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -120,32 +121,24 @@ test('End-to-end PC-A -> PC-B Quick Short Code flow', async () => {
     assert.equal(metaRes.status, 200);
     const meta = await metaRes.json();
     assert.equal(meta.exists, true);
-    assert.equal(meta.burnAfterRead, true);
+    assert.equal(meta.burnAfterRead, false);
 
-    // Claim via lookupHash
-    const claimRes = await fetch(`${srv.baseUrl}/api/codes/claim`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-ClipVault-Claim': '1',
-      },
-      body: JSON.stringify({ lookupHash: pcBHash }),
-    });
-    assert.equal(claimRes.status, 200);
-    const claimed = await claimRes.json();
-    const decrypted = await decryptCodeClip(claimed, shortCode);
-    assert.equal(decrypted, plaintext);
-
-    // Burned after claim
-    const retryRes = await fetch(`${srv.baseUrl}/api/codes/claim`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-ClipVault-Claim': '1',
-      },
-      body: JSON.stringify({ lookupHash: pcBHash }),
-    });
-    assert.equal(retryRes.status, 404);
+    // Can claim & decrypt multiple times across PCs before expiry
+    for (let i = 0; i < 3; i++) {
+      const claimRes = await fetch(`${srv.baseUrl}/api/codes/claim`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Clipboard-Claim': '1',
+        },
+        body: JSON.stringify({ lookupHash: pcBHash }),
+      });
+      assert.equal(claimRes.status, 200);
+      const claimed = await claimRes.json();
+      assert.equal(claimed.burned, false);
+      const decrypted = await decryptCodeClip(claimed, shortCode);
+      assert.equal(decrypted, plaintext);
+    }
   } finally {
     await srv.close();
   }
@@ -166,7 +159,7 @@ test('Burn-after-read concurrency race test: 25 parallel claims yield EXACTLY ON
       Array.from({ length: 25 }, () =>
         fetch(`${srv.baseUrl}/api/clips/${id}/claim`, {
           method: 'POST',
-          headers: { 'X-ClipVault-Claim': '1' },
+          headers: { 'X-Clipboard-Claim': '1' },
         }),
       ),
     );
@@ -193,7 +186,7 @@ test('Multi-view clip honors maxViews and manual DELETE with deleteToken', async
 
     const r1 = await fetch(`${srv.baseUrl}/api/clips/${id}/claim`, {
       method: 'POST',
-      headers: { 'X-ClipVault-Claim': '1' },
+      headers: { 'X-Clipboard-Claim': '1' },
     });
     assert.equal(r1.status, 200);
     assert.equal((await r1.json()).remainingViews, 2);
@@ -238,7 +231,7 @@ test('Expired clip returns 404 on both meta and claim', async () => {
 
     const claimRes = await fetch(`${srv.baseUrl}/api/clips/${id}/claim`, {
       method: 'POST',
-      headers: { 'X-ClipVault-Claim': '1' },
+      headers: { 'X-Clipboard-Claim': '1' },
     });
     assert.equal(claimRes.status, 404);
   } finally {

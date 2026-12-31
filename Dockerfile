@@ -19,7 +19,7 @@ WORKDIR /app
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000 \
-    DB_PATH=/data/clipvault.sqlite \
+    DB_PATH=/data/online-clipboard.sqlite \
     TRUST_PROXY=1 \
     ENABLE_HSTS=1
 

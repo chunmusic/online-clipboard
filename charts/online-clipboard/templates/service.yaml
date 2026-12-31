@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "clipvault.fullname" . }}
+  name: {{ include "online-clipboard.fullname" . }}
   labels:
-    {{- include "clipvault.labels" . | nindent 4 }}
+    {{- include "online-clipboard.labels" . | nindent 4 }}
   {{- with .Values.service.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
@@ -16,4 +16,4 @@ spec:
       protocol: TCP
       name: http
   selector:
-    {{- include "clipvault.selectorLabels" . | nindent 4 }}
+    {{- include "online-clipboard.selectorLabels" . | nindent 4 }}

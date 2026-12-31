@@ -1,11 +1,11 @@
-# Default values for ClipVault.
+# Default values for Online Clipboard.
 # Note: SQLite uses ReadWriteOnce storage by default, so replicaCount defaults to 1
 # with a Recreate deployment strategy.
 
 replicaCount: 1
 
 image:
-  repository: clipvault
+  repository: online-clipboard
   pullPolicy: IfNotPresent
   tag: "" # Defaults to Chart appVersion
 
@@ -41,7 +41,7 @@ config:
   port: 3000
   trustProxy: true
   enableHsts: true
-  dbPath: /data/clipvault.sqlite
+  dbPath: /data/online-clipboard.sqlite
 
 # Optional native TLS secret (only needed if terminating TLS inside the pod instead of Ingress)
 tls:
@@ -58,14 +58,14 @@ ingress:
   className: ""
   annotations: {}
   hosts:
-    - host: clipvault.example.com
+    - host: clipboard.example.com
       paths:
         - path: /
           pathType: Prefix
   tls: []
-  #  - secretName: clipvault-tls
+  #  - secretName: online-clipboard-tls
   #    hosts:
-  #      - clipvault.example.com
+  #      - clipboard.example.com
 
 persistence:
   enabled: true

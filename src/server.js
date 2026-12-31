@@ -11,7 +11,7 @@ const PROJECT_ROOT = path.resolve(__dirname, '..');
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
-const DB_PATH = process.env.DB_PATH || path.join(PROJECT_ROOT, 'data', 'clipvault.sqlite');
+const DB_PATH = process.env.DB_PATH || path.join(PROJECT_ROOT, 'data', 'online-clipboard.sqlite');
 const TRUST_PROXY = process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true';
 const ENABLE_HSTS = process.env.ENABLE_HSTS !== '0' && process.env.ENABLE_HSTS !== 'false';
 const TLS_CERT = process.env.TLS_CERT || '';
@@ -66,7 +66,7 @@ janitor.unref();
 
 const scheme = useTls ? 'https' : 'http';
 server.listen(PORT, HOST, () => {
-  console.log(`ClipVault listening on ${scheme}://${HOST}:${PORT}`);
+  console.log(`Online Clipboard listening on ${scheme}://${HOST}:${PORT}`);
   console.log(`Database: ${DB_PATH}`);
 });
 
@@ -77,7 +77,7 @@ if (redirectServer) {
 }
 
 function shutdown(signal) {
-  console.log(`\nReceived ${signal}, shutting down ClipVault cleanly...`);
+  console.log(`\nReceived ${signal}, shutting down Online Clipboard cleanly...`);
   clearInterval(janitor);
   const closeMain = () =>
     server.close(() => {

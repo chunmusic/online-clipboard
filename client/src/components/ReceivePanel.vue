@@ -13,7 +13,7 @@ const inputEl = ref(null);
 
 function handleInput(event) {
   const clean = normalizeShortCode(event.target.value).slice(0, CODE_LENGTH);
-  rawCode.value = clean.length > 4 ? `${clean.slice(0, 4)}-${clean.slice(4)}` : clean;
+  rawCode.value = clean.length > 3 ? `${clean.slice(0, 3)}-${clean.slice(3)}` : clean;
   if (clean.length === CODE_LENGTH) {
     fieldError.value = '';
     errorSummary.value = '';
@@ -26,14 +26,14 @@ async function handleLookup() {
 
   const normalized = normalizeShortCode(rawCode.value);
   if (normalized.length !== CODE_LENGTH) {
-    fieldError.value = 'Enter all 8 characters of the code (e.g., K7M9-P4X2).';
-    errorSummary.value = 'Invalid code length. Expected 8 characters.';
+    fieldError.value = 'Enter all 6 digits of the code (e.g., 482-915).';
+    errorSummary.value = 'Invalid code length. Expected 6 digits.';
     await nextTick();
     errorSummaryEl.value?.focus();
     return;
   }
 
-  const formattedCode = `${normalized.slice(0, 4)}-${normalized.slice(4, 8)}`;
+  const formattedCode = `${normalized.slice(0, 3)}-${normalized.slice(3, 6)}`;
   rawCode.value = formattedCode;
   isChecking.value = true;
 
@@ -84,30 +84,28 @@ defineExpose({ focusInput });
       </div>
 
       <div class="field-group">
-        <label for="retrieve-code-input" class="field-label">8-Character Retrieval Code</label>
+        <label for="retrieve-code-input" class="field-label">6-Digit Code</label>
         <div class="code-input-row">
           <input
             id="retrieve-code-input"
             ref="inputEl"
             :value="rawCode"
             type="text"
+            inputmode="numeric"
             class="input-control input-code"
-            placeholder="XXXX-YYYY"
-            maxlength="11"
+            placeholder="123-456"
+            maxlength="7"
             autocomplete="off"
             spellcheck="false"
             :aria-invalid="Boolean(fieldError)"
-            aria-describedby="retrieve-code-help retrieve-code-error"
+            aria-describedby="retrieve-code-error"
             required
             @input="handleInput"
           >
           <button type="submit" class="btn btn-primary" :disabled="isChecking">
-            {{ isChecking ? 'Checking...' : 'Find Clip' }}
+            {{ isChecking ? 'Opening...' : 'Get Clip' }}
           </button>
         </div>
-        <p id="retrieve-code-help" class="field-help">
-          Checking a code verifies whether it exists without burning a one-time clip.
-        </p>
         <p v-if="fieldError" id="retrieve-code-error" class="field-error" role="alert">
           {{ fieldError }}
         </p>

@@ -1,21 +1,21 @@
 services:
-  clipvault:
+  online-clipboard:
     build:
       context: .
       dockerfile: Dockerfile
-    image: clipvault:1.1.0
-    container_name: clipvault
+    image: online-clipboard:1.1.0
+    container_name: online-clipboard
     restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
       HOST: "0.0.0.0"
       PORT: "3000"
-      DB_PATH: "/data/clipvault.sqlite"
+      DB_PATH: "/data/online-clipboard.sqlite"
       TRUST_PROXY: "1"
       ENABLE_HSTS: "1"
     volumes:
-      - clipvault-data:/data
+      - online-clipboard-data:/data
     read_only: true
     tmpfs:
       - /tmp:noexec,nosuid,size=16m
@@ -31,4 +31,4 @@ services:
       start_period: 10s
 
 volumes:
-  clipvault-data:
+  online-clipboard-data:

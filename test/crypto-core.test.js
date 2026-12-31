@@ -31,27 +31,26 @@ test('generateKeyBytes returns 32 random bytes (256-bit key)', () => {
   assert.notDeepEqual(k1, k2);
 });
 
-test('generateShortCode produces unambiguous XXXX-YYYY format (no 0/O/1/I/L)', () => {
-  for (let i = 0; i < 50; i++) {
+test('generateShortCode produces 6-digit numeric XXX-XXX format', () => {
+  for (let i = 0; i < 100; i++) {
     const code = generateShortCode();
-    assert.match(code, /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/);
-    assert.doesNotMatch(code, /[0O1IL]/);
+    assert.match(code, /^\d{3}-\d{3}$/);
   }
 });
 
-test('normalizeShortCode strips whitespace/hyphens and uppercases consistently', () => {
-  assert.equal(normalizeShortCode(' k7m9 - p4x2 '), 'K7M9P4X2');
-  assert.equal(normalizeShortCode('k7m9p4x2'), 'K7M9P4X2');
+test('normalizeShortCode strips whitespace/hyphens and keeps digits consistently', () => {
+  assert.equal(normalizeShortCode(' 482 - 915 '), '482915');
+  assert.equal(normalizeShortCode('482915'), '482915');
 });
 
-test('computeLookupHash is deterministic for equivalent codes and differs from plaintext code', async () => {
-  const h1 = await computeLookupHash('K7M9-P4X2');
-  const h2 = await computeLookupHash('k7m9p4x2');
-  const h3 = await computeLookupHash('K7M9-P4X3');
+test('computeLookupHash is deterministic for equivalent 6-digit codes and differs from plaintext code', async () => {
+  const h1 = await computeLookupHash('482-915');
+  const h2 = await computeLookupHash('482915');
+  const h3 = await computeLookupHash('482-916');
   assert.equal(h1, h2);
   assert.notEqual(h1, h3);
   assert.equal(h1.length, 64); // hex SHA-256
-  assert.ok(!h1.includes('K7M9'));
+  assert.ok(!h1.includes('482915'));
 });
 
 test('encryptLinkClip & decryptLinkClip round-trip Unicode, emoji, code, and XSS payloads', async () => {
@@ -111,21 +110,22 @@ test('decryptLinkClip rejects tampered ciphertext or tampered IV (AES-GCM integr
   await assert.rejects(() => decryptLinkClip(tamperedIv, fragmentKey));
 });
 
-test('encryptCodeClip & decryptCodeClip round-trip with short code and optional passphrase', async () => {
+test('encryptCodeClip & decryptCodeClip round-trip with 6-digit numeric code and optional passphrase', async () => {
   const secret = 'Copy this token across PCs: 42-alpha-bravo';
   const { payload, shortCode, lookupHash } = await encryptCodeClip(secret, 'my-pin');
 
-  assert.match(shortCode, /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/);
+  assert.match(shortCode, /^\d{3}-\d{3}$/);
   assert.equal(lookupHash, await computeLookupHash(shortCode));
   assert.equal(payload.hasPassphrase, true);
   assert.equal(payload.kdfIterations, PBKDF2_ITERATIONS);
 
-  // Works with lowercase / no hyphen formatting
-  const decrypted = await decryptCodeClip(payload, shortCode.toLowerCase().replace('-', ''), 'my-pin');
+  // Works without hyphen formatting
+  const decrypted = await decryptCodeClip(payload, shortCode.replace('-', ''), 'my-pin');
   assert.equal(decrypted, secret);
 
-  // Fails with wrong short code
-  await assert.rejects(() => decryptCodeClip(payload, '2222-2222', 'my-pin'));
+  // Fails with wrong 6-digit code
+  const wrongCode = shortCode === '000-000' ? '111-111' : '000-000';
+  await assert.rejects(() => decryptCodeClip(payload, wrongCode, 'my-pin'));
 
   // Fails with wrong passphrase
   await assert.rejects(() => decryptCodeClip(payload, shortCode, 'bad-pin'));

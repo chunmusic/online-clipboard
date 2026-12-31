@@ -1,8 +1,8 @@
-{{- define "clipvault.name" -}}
+{{- define "online-clipboard.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "clipvault.fullname" -}}
+{{- define "online-clipboard.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +15,27 @@
 {{- end }}
 {{- end }}
 
-{{- define "clipvault.chart" -}}
+{{- define "online-clipboard.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "clipvault.labels" -}}
-helm.sh/chart: {{ include "clipvault.chart" . }}
-{{ include "clipvault.selectorLabels" . }}
+{{- define "online-clipboard.labels" -}}
+helm.sh/chart: {{ include "online-clipboard.chart" . }}
+{{ include "online-clipboard.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "clipvault.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "clipvault.name" . }}
+{{- define "online-clipboard.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "online-clipboard.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "clipvault.serviceAccountName" -}}
+{{- define "online-clipboard.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "clipvault.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "online-clipboard.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

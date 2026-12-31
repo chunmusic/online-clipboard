@@ -15,7 +15,7 @@ const validCiphertext = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'; // >= 16 
 
 test('validateCreateClipPayload accepts a valid link-mode clip', () => {
   const result = validateCreateClipPayload({
-    version: 'clipvault-v1',
+    version: 'online-clipboard-v1',
     accessMode: 'link',
     ciphertext: validCiphertext,
     iv: validIv,
@@ -32,7 +32,7 @@ test('validateCreateClipPayload accepts a valid link-mode clip', () => {
 
 test('validateCreateClipPayload accepts valid code-mode clip with lookupHash and salt', () => {
   const result = validateCreateClipPayload({
-    version: 'clipvault-v1',
+    version: 'online-clipboard-v1',
     accessMode: 'code',
     lookupHash: 'a'.repeat(64),
     ciphertext: validCiphertext,
@@ -51,7 +51,7 @@ test('validateCreateClipPayload accepts valid code-mode clip with lookupHash and
 test('validateCreateClipPayload rejects invalid IV length, invalid base64url, and oversized ciphertext', () => {
   assert.equal(
     validateCreateClipPayload({
-      version: 'clipvault-v1',
+      version: 'online-clipboard-v1',
       accessMode: 'link',
       ciphertext: validCiphertext,
       iv: 'short',
@@ -62,7 +62,7 @@ test('validateCreateClipPayload rejects invalid IV length, invalid base64url, an
 
   assert.equal(
     validateCreateClipPayload({
-      version: 'clipvault-v1',
+      version: 'online-clipboard-v1',
       accessMode: 'link',
       ciphertext: 'not+valid/base64url==',
       iv: validIv,
@@ -73,7 +73,7 @@ test('validateCreateClipPayload rejects invalid IV length, invalid base64url, an
 
   assert.equal(
     validateCreateClipPayload({
-      version: 'clipvault-v1',
+      version: 'online-clipboard-v1',
       accessMode: 'link',
       ciphertext: 'A'.repeat(MAX_CIPHERTEXT_B64_LENGTH + 1),
       iv: validIv,
@@ -86,7 +86,7 @@ test('validateCreateClipPayload rejects invalid IV length, invalid base64url, an
 test('validateCreateClipPayload rejects out-of-range TTL and invalid maxViews', () => {
   assert.equal(
     validateCreateClipPayload({
-      version: 'clipvault-v1',
+      version: 'online-clipboard-v1',
       accessMode: 'link',
       ciphertext: validCiphertext,
       iv: validIv,
@@ -97,7 +97,7 @@ test('validateCreateClipPayload rejects out-of-range TTL and invalid maxViews', 
 
   assert.equal(
     validateCreateClipPayload({
-      version: 'clipvault-v1',
+      version: 'online-clipboard-v1',
       accessMode: 'link',
       ciphertext: validCiphertext,
       iv: validIv,
@@ -108,7 +108,7 @@ test('validateCreateClipPayload rejects out-of-range TTL and invalid maxViews', 
 
   assert.equal(
     validateCreateClipPayload({
-      version: 'clipvault-v1',
+      version: 'online-clipboard-v1',
       accessMode: 'link',
       ciphertext: validCiphertext,
       iv: validIv,
@@ -121,7 +121,7 @@ test('validateCreateClipPayload rejects out-of-range TTL and invalid maxViews', 
 
 test('validateCreateClipPayload rejects weak KDF iterations when salt/passphrase is present', () => {
   const res = validateCreateClipPayload({
-    version: 'clipvault-v1',
+    version: 'online-clipboard-v1',
     accessMode: 'link',
     ciphertext: validCiphertext,
     iv: validIv,
@@ -135,7 +135,7 @@ test('validateCreateClipPayload rejects weak KDF iterations when salt/passphrase
 
 test('validateCreateClipPayload requires lookupHash & salt for code mode', () => {
   const res = validateCreateClipPayload({
-    version: 'clipvault-v1',
+    version: 'online-clipboard-v1',
     accessMode: 'code',
     ciphertext: validCiphertext,
     iv: validIv,

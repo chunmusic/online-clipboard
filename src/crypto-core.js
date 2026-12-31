@@ -1,7 +1,7 @@
-export const PROTOCOL_VERSION = 'clipvault-v1';
+export const PROTOCOL_VERSION = 'online-clipboard-v1';
 export const PBKDF2_ITERATIONS = 310_000;
-export const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-export const CODE_LENGTH = 8;
+export const CODE_ALPHABET = '0123456789';
+export const CODE_LENGTH = 6;
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -58,12 +58,12 @@ export function generateShortCode() {
       }
     }
   }
-  return `${chars.slice(0, 4).join('')}-${chars.slice(4, 8).join('')}`;
+  return `${chars.slice(0, 3).join('')}-${chars.slice(3, 6).join('')}`;
 }
 
 export function normalizeShortCode(code) {
   if (typeof code !== 'string') return '';
-  return code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return code.replace(/\D/g, '');
 }
 
 export async function computeLookupHash(code) {

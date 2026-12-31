@@ -2,9 +2,9 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: {{ include "clipvault.fullname" . }}
+  name: {{ include "online-clipboard.fullname" . }}
   labels:
-    {{- include "clipvault.labels" . | nindent 4 }}
+    {{- include "online-clipboard.labels" . | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
@@ -33,7 +33,7 @@ spec:
             pathType: {{ .pathType }}
             backend:
               service:
-                name: {{ include "clipvault.fullname" $ }}
+                name: {{ include "online-clipboard.fullname" $ }}
                 port:
                   number: {{ $.Values.service.port }}
           {{- end }}

@@ -51,7 +51,7 @@ test('Security headers and strict CSP are present on HTML and API responses', as
   }
 });
 
-test('CSRF / prefetch protection: claim endpoints reject requests without X-ClipVault-Claim header', async () => {
+test('CSRF / prefetch protection: claim endpoints reject requests without X-Clipboard-Claim header', async () => {
   const srv = await startServer();
   try {
     const { payload } = await encryptLinkClip('protected secret');

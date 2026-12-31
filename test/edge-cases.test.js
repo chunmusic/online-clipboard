@@ -56,7 +56,7 @@ test('Large 128 KB UTF-8 payload encrypts, uploads, claims, and decrypts lossles
 
     const claimRes = await fetch(`${srv.baseUrl}/api/clips/${id}/claim`, {
       method: 'POST',
-      headers: { 'X-ClipVault-Claim': '1' },
+      headers: { 'X-Clipboard-Claim': '1' },
     });
     assert.equal(claimRes.status, 200);
     const claimed = await claimRes.json();
@@ -234,7 +234,7 @@ test('Unlimited-reads clip allows repeated claims until expiry and has no DELETE
     for (let i = 0; i < 5; i++) {
       const res = await fetch(`${srv.baseUrl}/api/clips/${id}/claim`, {
         method: 'POST',
-        headers: { 'X-ClipVault-Claim': '1' },
+        headers: { 'X-Clipboard-Claim': '1' },
       });
       assert.equal(res.status, 200);
       const data = await res.json();
@@ -264,7 +264,7 @@ test('Unlimited-reads clip allows repeated claims until expiry and has no DELETE
     now += 121_000;
     const expired = await fetch(`${srv.baseUrl}/api/clips/${id}/claim`, {
       method: 'POST',
-      headers: { 'X-ClipVault-Claim': '1' },
+      headers: { 'X-Clipboard-Claim': '1' },
     });
     assert.equal(expired.status, 404);
   } finally {
@@ -273,7 +273,7 @@ test('Unlimited-reads clip allows repeated claims until expiry and has no DELETE
 });
 
 test('SQLite file persistence with WAL mode and secure_delete=ON survives restart', () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clipvault-test-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'online-clipboard-test-'));
   const dbPath = path.join(tmpDir, 'test.sqlite');
   try {
     const store1 = new ClipStore(dbPath);
@@ -283,7 +283,7 @@ test('SQLite file persistence with WAL mode and secure_delete=ON survives restar
     assert.equal(Number(secureDelete.secure_delete), 1);
 
     const created = store1.create({
-      version: 'clipvault-v1',
+      version: 'online-clipboard-v1',
       accessMode: 'link',
       lookupHash: null,
       ciphertext: 'AAAAAAAAAAAAAAAAAAAAAA',
@@ -363,7 +363,7 @@ test('Built Vue 3 SPA and hashed Vite assets serve cleanly with zero external UR
     assert.equal(headHealth.status, 200);
 
     // Offline QR generator handles long zero-knowledge fragment URLs cleanly
-    const longUrl = `https://clipvault.example.com/c/${'A'.repeat(22)}#${'B'.repeat(43)}`;
+    const longUrl = `https://clipboard.example.com/c/${'A'.repeat(22)}#${'B'.repeat(43)}`;
     const qr = qrcode(0, 'M');
     qr.addData(longUrl);
     qr.make();

@@ -4,7 +4,7 @@ import { ClipStore } from '../src/store.js';
 
 function sampleClip(overrides = {}) {
   return {
-    version: 'clipvault-v1',
+    version: 'online-clipboard-v1',
     accessMode: 'link',
     lookupHash: null,
     ciphertext: 'ZW5jcnlwdGVkLWNpcGhlcnRleHQtYmxvYg',

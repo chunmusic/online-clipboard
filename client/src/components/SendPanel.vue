@@ -11,7 +11,7 @@ const encoder = new TextEncoder();
 const clipText = ref('');
 const accessMode = ref('code');
 const ttlSeconds = ref(900);
-const viewPolicy = ref('burn');
+const viewPolicy = ref('unlimited');
 const passphrase = ref('');
 const showPassphrase = ref(false);
 const isSubmitting = ref(false);
@@ -134,7 +134,7 @@ async function handleSubmit() {
     let shortCode = null;
     let fragmentKey = null;
 
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 5; attempt++) {
       let encrypted;
       if (accessMode.value === 'code') {
         encrypted = await encryptCodeClip(clipText.value, passphrase.value);
@@ -155,7 +155,7 @@ async function handleSubmit() {
         }),
       });
 
-      if (res.status === 409 && accessMode.value === 'code' && attempt === 0) {
+      if (res.status === 409 && accessMode.value === 'code' && attempt < 4) {
         continue;
       }
       const data = await res.json().catch(() => ({}));
@@ -293,15 +293,15 @@ defineExpose({ resetForm });
           <label class="radio-card" :class="{ 'is-selected': accessMode === 'code' }" for="mode-code">
             <input id="mode-code" v-model="accessMode" type="radio" value="code">
             <span class="radio-card-body">
-              <span class="radio-card-title">Quick PC-to-PC Code</span>
-              <span class="radio-card-desc">Generates an unambiguous 8-character code (<code>XXXX-YYYY</code>) to type on the other PC.</span>
+              <span class="radio-card-title">6-Digit Code</span>
+              <span class="radio-card-desc">Type a 6-digit number on another PC.</span>
             </span>
           </label>
           <label class="radio-card" :class="{ 'is-selected': accessMode === 'link' }" for="mode-link">
             <input id="mode-link" v-model="accessMode" type="radio" value="link">
             <span class="radio-card-body">
-              <span class="radio-card-title">Encrypted Link + QR</span>
-              <span class="radio-card-desc">256-bit key stays in URL <code>#fragment</code> (never sent to server) with offline QR code.</span>
+              <span class="radio-card-title">Link + QR</span>
+              <span class="radio-card-desc">Shareable link and QR code.</span>
             </span>
           </label>
         </div>
@@ -322,15 +322,15 @@ defineExpose({ resetForm });
         <div class="field-group">
           <label for="views-select" class="field-label">Read Limit</label>
           <select id="views-select" v-model="viewPolicy" class="input-control">
-            <option value="burn">Burn after 1 read (safest)</option>
+            <option value="unlimited">Reusable until expiry (default)</option>
             <option value="5">Up to 5 reads</option>
             <option value="10">Up to 10 reads</option>
-            <option value="unlimited">Unlimited until expiry</option>
+            <option value="burn">Burn after 1 read (one-time secret)</option>
           </select>
         </div>
 
         <div class="field-group field-passphrase">
-          <label for="send-passphrase" class="field-label">Optional Passphrase</label>
+          <label for="send-passphrase" class="field-label">Passphrase (Optional)</label>
           <div class="input-with-btn">
             <input
               id="send-passphrase"
@@ -338,8 +338,7 @@ defineExpose({ resetForm });
               :type="showPassphrase ? 'text' : 'password'"
               class="input-control"
               autocomplete="new-password"
-              placeholder="Recommended for passwords or API keys"
-              aria-describedby="send-passphrase-help"
+              placeholder="Optional password for extra protection"
             >
             <button
               type="button"
@@ -354,7 +353,6 @@ defineExpose({ resetForm });
               </svg>
             </button>
           </div>
-          <p id="send-passphrase-help" class="field-help">Derived locally with PBKDF2-SHA256 (310,000 iterations).</p>
         </div>
       </div>
 
@@ -383,7 +381,7 @@ defineExpose({ resetForm });
       <div class="result-grid">
         <div class="result-main">
           <div v-if="createdClip.accessMode === 'code'" class="secret-display">
-            <span class="secret-label">Enter this code on the other PC</span>
+            <span class="secret-label">Retrieval Code</span>
             <div class="secret-code-row">
               <output class="short-code-output">{{ createdClip.shortCode }}</output>
               <button
@@ -394,11 +392,10 @@ defineExpose({ resetForm });
                 {{ copyCodeLabel }}
               </button>
             </div>
-            <p class="field-help">Open ClipVault on the second PC, click <strong>Retrieve by Code</strong>, and type the 8 characters above.</p>
           </div>
 
           <div v-else class="secret-display">
-            <span class="secret-label">Zero-Knowledge Share Link</span>
+            <span class="secret-label">Share Link</span>
             <div class="link-row">
               <output class="share-url-output">{{ createdClip.shareUrl }}</output>
               <button
@@ -409,11 +406,10 @@ defineExpose({ resetForm });
                 {{ copyLinkLabel }}
               </button>
             </div>
-            <p class="field-help">The key after <code>#</code> stays in your browser and is never sent to the server. Safe to paste in chat apps without bot prefetch burning it.</p>
           </div>
 
           <div v-if="createdClip.hasPassphrase" class="alert-banner alert-info">
-            <strong>Passphrase enabled:</strong> Share the passphrase over a separate channel; recipients need it to decrypt.
+            <strong>Passphrase required</strong> to decrypt this clip.
           </div>
 
           <div class="result-actions">

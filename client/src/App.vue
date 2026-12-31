@@ -117,7 +117,7 @@ onMounted(async () => {
             <rect x="9" y="12" width="6" height="5" rx="1"></rect>
             <path d="M10.5 12v-1.5a1.5 1.5 0 0 1 3 0V12"></path>
           </svg>
-          <span class="brand-name">ClipVault</span>
+          <span class="brand-name">Online Clipboard</span>
         </button>
 
         <nav class="mode-tabs" role="tablist" aria-label="Clipboard actions">
@@ -160,28 +160,13 @@ onMounted(async () => {
     </header>
 
     <main id="main-content" class="container main-shell">
-      <section class="hero-strip" aria-label="Security overview">
-        <div class="hero-heading-row">
-          <h1>Zero-Knowledge Online Clipboard</h1>
-          <span class="trust-pill">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              <path d="m9 12 2 2 4-4"></path>
-            </svg>
-            <span>Vue 3 &middot; AES-256-GCM</span>
-          </span>
-        </div>
-        <p class="hero-subtitle">
-          Move text, code, or credentials between PCs over the internet. Encryption happens locally in your browser — the server never sees your plaintext or decryption key.
-        </p>
-      </section>
-
+      <h1 class="sr-only">Online Clipboard</h1>
       <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {{ globalAnnouncement }}
       </div>
 
       <div v-if="cryptoUnavailable" class="alert-banner alert-danger" role="alert">
-        <strong>Secure context required:</strong> Web Crypto API requires HTTPS or <code>localhost</code>. Open ClipVault over HTTPS to encrypt and decrypt across PCs.
+        <strong>HTTPS required:</strong> Open Online Clipboard over HTTPS or <code>localhost</code> to encrypt and decrypt.
       </div>
 
       <SendPanel v-if="activeView === 'send'" ref="sendPanelRef" @announce="announce" />
@@ -194,25 +179,10 @@ onMounted(async () => {
         @wipe="handleWipe"
         @announce="announce"
       />
-
-      <section class="security-guarantees" aria-label="Security architecture">
-        <div class="guarantee-item">
-          <h3>Client-Side Encryption</h3>
-          <p>Plaintext is encrypted with <strong>AES-256-GCM</strong> before leaving your browser. Keys never touch the server.</p>
-        </div>
-        <div class="guarantee-item">
-          <h3>Bot-Proof Burn on Read</h3>
-          <p>Chat link previews never consume secrets; one-time clips require explicit confirmation and delete atomically.</p>
-        </div>
-        <div class="guarantee-item">
-          <h3>Zero Persistent Trace</h3>
-          <p>Strict rate limits, automatic expiration sweeps, SQLite <code>secure_delete</code>, and zero third-party scripts.</p>
-        </div>
-      </section>
     </main>
 
     <footer class="site-footer container">
-      <p>ClipVault — End-to-End Encrypted Clipboard &middot; Vue 3 + Node.js &middot; Strict CSP</p>
+      <p>Online Clipboard &middot; End-to-end encrypted</p>
     </footer>
   </div>
 </template>
