@@ -4,9 +4,9 @@
   "description": "Zero-knowledge end-to-end encrypted online clipboard (Vue 3 + Node.js + Docker + Helm)",
   "type": "module",
   "scripts": {
-    "dev:client": "vite",
-    "build": "vite build",
-    "start": "node src/server.js",
+    "dev:frontend": "vite --config frontend/vite.config.js",
+    "build": "vite build --config frontend/vite.config.js",
+    "start": "node backend/server.js",
     "test": "node --test test/*.test.js"
   },
   "engines": {

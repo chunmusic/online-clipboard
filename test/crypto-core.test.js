@@ -13,7 +13,7 @@ import {
   decryptCodeClip,
   bytesToBase64Url,
   base64UrlToBytes,
-} from '../src/crypto-core.js';
+} from '../backend/crypto-core.js';
 
 test('base64url round-trip preserves arbitrary bytes without +, /, or =', () => {
   const bytes = new Uint8Array([0, 1, 2, 251, 252, 253, 254, 255]);

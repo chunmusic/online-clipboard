@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RateLimiter } from '../src/rate-limit.js';
+import { RateLimiter } from '../backend/rate-limit.js';
 
 test('RateLimiter allows requests up to limit and blocks excess with retryAfterSeconds', () => {
   let now = 1_000_000;

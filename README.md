@@ -5,8 +5,8 @@ Copy text, code snippets, URLs, or credentials over the internet from one PC to 
 See [docs/research-and-architecture.md](./docs/research-and-architecture.md) for the prior-art benchmark (PrivateBin, Bitwarden Send, Privnote, OneTimeSecret, cl1p.net, copypaste.sh, Magic-Wormhole) and threat model.
 
 ## Architecture
-- **Frontend:** Vue 3 (`<script setup>` Composition API) compiled with Vite into static assets (`dist/`) — zero `v-html`, zero runtime `eval`, zero inline scripts/styles, zero external CDN calls.
-- **Backend:** Zero-runtime-dependency Node.js `>=22` HTTP/HTTPS server using built-in `node:sqlite` (`WAL` + `PRAGMA secure_delete = ON`) and shared Web Crypto `src/crypto-core.js`.
+- **Frontend (`frontend/`):** Vue 3 (`<script setup>` Composition API) compiled with Vite (`frontend/vite.config.js`) into static assets (`dist/`) — zero `v-html`, zero runtime `eval`, zero inline scripts/styles, zero external CDN calls.
+- **Backend (`backend/`):** Zero-runtime-dependency Node.js `>=22` HTTP/HTTPS server (`backend/server.js`) using built-in `node:sqlite` (`WAL` + `PRAGMA secure_delete = ON`) and shared Web Crypto `backend/crypto-core.js`.
 - **Containerization:** Multi-stage `Dockerfile` (`node:22-alpine`), non-root `USER node`, read-only rootfs compatible, zero `node_modules` in the runtime image, plus `docker-compose.yml`.
 - **Kubernetes:** Production Helm chart under `charts/online-clipboard/` with hardened Pod/Container `securityContext`, PVC persistence, TLS Ingress, and zero-egress `NetworkPolicy`.
 

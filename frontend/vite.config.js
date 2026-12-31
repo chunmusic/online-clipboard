@@ -6,15 +6,15 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
-  root: path.resolve(__dirname, 'client'),
+  root: __dirname,
   plugins: [vue()],
   resolve: {
     alias: {
-      '@shared': path.resolve(__dirname, 'src'),
+      '@shared': path.resolve(__dirname, '../backend'),
     },
   },
   build: {
-    outDir: path.resolve(__dirname, 'dist'),
+    outDir: path.resolve(__dirname, '../dist'),
     emptyOutDir: true,
     sourcemap: false,
     target: 'es2022',

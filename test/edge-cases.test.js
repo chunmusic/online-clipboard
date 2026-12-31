@@ -6,14 +6,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import qrcode from 'qrcode-generator';
-import { createApp } from '../src/app.js';
-import { ClipStore } from '../src/store.js';
+import { createApp } from '../backend/app.js';
+import { ClipStore } from '../backend/store.js';
 import {
   encryptLinkClip,
   decryptLinkClip,
   encryptCodeClip,
   decryptCodeClip,
-} from '../src/crypto-core.js';
+} from '../backend/crypto-core.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
@@ -342,13 +342,13 @@ test('Built Vue 3 SPA and hashed Vite assets serve cleanly with zero external UR
 
     // Zero third-party external URLs in Vue frontend sources
     const sourceFiles = [
-      'client/index.html',
-      'client/src/styles.css',
-      'client/src/App.vue',
-      'client/src/components/SendPanel.vue',
-      'client/src/components/ReceivePanel.vue',
-      'client/src/components/ClaimPanel.vue',
-      'client/src/components/QrCodeSvg.vue',
+      'frontend/index.html',
+      'frontend/src/styles.css',
+      'frontend/src/App.vue',
+      'frontend/src/components/SendPanel.vue',
+      'frontend/src/components/ReceivePanel.vue',
+      'frontend/src/components/ClaimPanel.vue',
+      'frontend/src/components/QrCodeSvg.vue',
     ];
     for (const rel of sourceFiles) {
       const content = fs.readFileSync(path.join(projectRoot, rel), 'utf8');

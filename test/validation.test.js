@@ -7,7 +7,7 @@ import {
   validateCreateClipPayload,
   validateClipId,
   validateLookupHash,
-} from '../src/validation.js';
+} from '../backend/validation.js';
 
 const validIv = 'AAAAAAAAAAAAAAAA'; // 12 zero bytes in base64url (16 chars)
 const validSalt = 'AAAAAAAAAAAAAAAAAAAAAA'; // 16 zero bytes in base64url (22 chars)

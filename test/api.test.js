@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { createApp } from '../src/app.js';
-import { ClipStore } from '../src/store.js';
+import { createApp } from '../backend/app.js';
+import { ClipStore } from '../backend/store.js';
 import {
   encryptLinkClip,
   decryptLinkClip,
   encryptCodeClip,
   decryptCodeClip,
   computeLookupHash,
-} from '../src/crypto-core.js';
+} from '../backend/crypto-core.js';
 
 async function startTestServer(options = {}) {
   const store = options.store ?? new ClipStore(':memory:', { clock: options.clock });

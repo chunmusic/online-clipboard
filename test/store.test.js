@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ClipStore } from '../src/store.js';
+import { ClipStore } from '../backend/store.js';
 
 function sampleClip(overrides = {}) {
   return {

@@ -4,9 +4,9 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createApp } from '../src/app.js';
-import { ClipStore } from '../src/store.js';
-import { encryptLinkClip } from '../src/crypto-core.js';
+import { createApp } from '../backend/app.js';
+import { ClipStore } from '../backend/store.js';
+import { encryptLinkClip } from '../backend/crypto-core.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
@@ -119,7 +119,7 @@ test('Path traversal and SQL injection attempts are safely rejected', async () =
     const traversalPaths = [
       '/../package.json',
       '/%2e%2e/package.json',
-      '/..%2fsrc/server.js',
+      '/..%2fbackend/server.js',
       '/public/../package.json',
       '/vendor/../../package.json',
     ];
@@ -173,17 +173,17 @@ test('Short-code brute-force triggers strict rate limit / lockout (429 with Retr
 });
 
 test('Static audit: Vue frontend & built HTML use no unsafe XSS/CSP sinks (v-html, innerHTML, eval, inline scripts/styles)', () => {
-  const clientFiles = [
-    path.join(projectRoot, 'client', 'index.html'),
-    path.join(projectRoot, 'client', 'src', 'main.js'),
-    path.join(projectRoot, 'client', 'src', 'App.vue'),
-    path.join(projectRoot, 'client', 'src', 'components', 'SendPanel.vue'),
-    path.join(projectRoot, 'client', 'src', 'components', 'ReceivePanel.vue'),
-    path.join(projectRoot, 'client', 'src', 'components', 'ClaimPanel.vue'),
-    path.join(projectRoot, 'client', 'src', 'components', 'QrCodeSvg.vue'),
+  const frontendFiles = [
+    path.join(projectRoot, 'frontend', 'index.html'),
+    path.join(projectRoot, 'frontend', 'src', 'main.js'),
+    path.join(projectRoot, 'frontend', 'src', 'App.vue'),
+    path.join(projectRoot, 'frontend', 'src', 'components', 'SendPanel.vue'),
+    path.join(projectRoot, 'frontend', 'src', 'components', 'ReceivePanel.vue'),
+    path.join(projectRoot, 'frontend', 'src', 'components', 'ClaimPanel.vue'),
+    path.join(projectRoot, 'frontend', 'src', 'components', 'QrCodeSvg.vue'),
   ];
 
-  for (const filePath of clientFiles) {
+  for (const filePath of frontendFiles) {
     assert.ok(fs.existsSync(filePath), `Missing Vue frontend file: ${filePath}`);
     const content = fs.readFileSync(filePath, 'utf8');
     assert.doesNotMatch(content, /\bv-html\b/, `Disallowed v-html in ${filePath}`);
